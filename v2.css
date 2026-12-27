@@ -1,0 +1,42 @@
+.top nav{gap:clamp(30px,3.9vw,72px)}
+.sectionnav{width:min(96%,980px);display:flex;justify-content:center;align-items:center;margin:0 auto;padding-top:28px;gap:8px}
+.sectionnav a{position:relative;text-align:center;font-size:.965rem;color:#c8d1cc;letter-spacing:.075em;padding:9px 22px;border-radius:22px;border:1px solid transparent}
+.sectionnav a:hover,.sectionnav a[aria-current]{border-color:#cbae757a;color:var(--gold);background:#997c4622}
+.sectionnav+.inside{padding-top:32px}
+.hero-actions,.calendar-link,.utility a,.oracle h3{display:flex;align-items:center}
+.hero-actions{gap:26px}.calendar-link{gap:9px;color:#ede4cd;font-size:1rem;letter-spacing:.05em;padding:11px 0}
+.calendar-link svg{color:var(--gold)}
+.calendar-link:hover{color:var(--gold);transform:translateY(-2px)}
+.utility{display:grid;grid-template-columns:repeat(8,1fr);padding:36px 0 25px;position:relative}
+.utility:after{content:"";position:absolute;height:1px;background:linear-gradient(to right,transparent,var(--line),transparent);width:100%;bottom:0}
+.utility a{gap:10px;color:#f0e6d1;letter-spacing:.06em;justify-content:center;flex-direction:column;position:relative;font-size:.96rem;padding:7px 0}
+.utility a+a:before{position:absolute;left:0;top:25%;width:1px;height:50%;background:linear-gradient(transparent,#d8c48c44,transparent);content:""}
+.utility .icon{color:var(--gold);width:25px;height:25px;transition:transform .28s}
+.utility a:hover{color:var(--gold)}
+.utility a:hover svg{transform:translateY(-4px);filter:drop-shadow(0 1px 8px #f0cc7a)}
+.oracle{padding:6px 6px 29px;margin:0 0 28px;border-bottom:1px solid var(--line)}
+.oracle h3{color:#f9d291;gap:10px;font-size:1.3rem}
+.oracle .subtle{margin-top:6px}
+#aiIntent{width:auto;margin:0;min-height:38px;padding-block:8px;font-size:.94rem}
+.oracle section{margin:19px 0 0;line-height:1.9}
+.oracle section b{margin-bottom:5px;display:block}
+.oracle section p{color:#e1e9e3}
+.oracle details{background:#031a2085;border:1px solid var(--line);border-radius:13px;padding:14px 18px;margin:24px 0 16px}
+.oracle summary{cursor:pointer;color:var(--gold);letter-spacing:.04em}
+.ai-answer:not(:empty){margin-top:14px;white-space:pre-wrap;line-height:1.9;overflow-wrap:anywhere}
+#result .meaning h3{font-size:1.2rem}
+@media(max-width:960px){.utility{grid-template-columns:repeat(4,1fr);gap:19px 0}.utility a:nth-child(5):before{display:none}.hero-actions{gap:18px}.calendar-link{font-size:.94rem}}
+@media(max-width:760px){
+ .top nav{gap:0;justify-content:space-between;width:100%;padding-inline:4%;font-size:1rem}
+ .hero-actions{order:5;justify-content:center;gap:21px}.hero-btn{padding:12px 19px;gap:8px}
+ .sectionnav{gap:2px;padding-top:20px}.sectionnav a{font-size:.88rem;letter-spacing:.025em;padding:7px 11px;white-space:nowrap}
+ .sectionnav:has(a:nth-child(4)) a{padding-inline:7px}
+ .sectionnav+.inside{padding-top:23px}
+ .utility{width:95%;padding:23px 0;gap:16px 0}.utility a{font-size:.83rem;letter-spacing:.02em}
+ .utility .icon{width:22px;height:22px}.calendar-link{font-size:.96rem;gap:6px}
+ .oracle{padding:0 1px 22px}.oracle h3{font-size:1.12rem;gap:7px}
+ .oracle .row{gap:6px}.oracle summary{font-size:.93rem}
+ .oracle details{padding:12px}.oracle section p{font-size:.96rem}
+}
+@media(max-width:375px){.hero-actions{gap:13px}.hero-btn{font-size:.9rem;padding:10px 14px}.calendar-link{font-size:.88rem}.sectionnav a,.sectionnav:has(a:nth-child(4)) a{font-size:.82rem;padding-inline:5px}.utility a{font-size:.79rem}}
+
