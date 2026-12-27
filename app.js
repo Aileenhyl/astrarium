@@ -195,6 +195,7 @@ function reading(){
  const {spreadId:i,cards,question:q}=tarot,sp=spreads[i],n=sp[2].length,left=n-cards.length,show=!left;
  const info=show?`牌面已揭晓 · ${n} 张`:`还需抽 ${left} 张 · ${cards.length} / ${n}`;
  return `<div class="wrap inside reading">${pageHead('TAROT',sp[0],esc(tarot.context?tarot.context.day+'　'+tarot.context.title:q||sp[1]))}
+ ${tarot.restored?'<p class="center gold">已恢复上次抽牌。你可以直接阅读下方解读，或写入手记。</p>':''}
  <div class="readbar"><button class="text-btn" data-a="endDraw">更换牌阵</button><span aria-live="polite">${info}</span><button class="text-btn" data-a="resetDraw">${show?'重新抽牌':'重新洗牌'}</button></div>
  ${n>3?spatialTable(tarot):`<div class="tableau size${n}">${sp[2].map((slot,j)=>{
     const c=cards[j],d=c?Deck[c.id]:null;
@@ -210,7 +211,9 @@ function draw(j){
  const n=spreads[tarot.spreadId][2].length;
  if(tarot.cards.length>=n)return;
  let id=tarot.source.splice(j,1)[0];tarot.cards.push({id,rev:tarot.reverse&&Math.random()<.5});
- if(tarot.cards.length===n){
+ if(tarot.cards.length===n)finishReading();
+}
+function finishReading(){
    const {spreadId,day,question,cards}=tarot;
    noteDraft={type:'tarot',spreadId,day,question,cards:cards.slice(),title:`${spreads[spreadId][0]} · ${cards[0].rev?'逆位':''}${Deck[cards[0].id].name}`,detail:cards.map(c=>Deck[c.id].name+(c.rev?'（逆）':'（正）')).join('　')};
    noteDraft.gem=readingGem(tarot);
@@ -220,7 +223,6 @@ function draw(j){
      noteDraft.detail+='\n'+tarot.context.detail;
    }
    tarot.draft=noteDraft;Oracle.collect(tarot)
- }
 }
 function stonesPage(){
  const r=['全部','火','土','风','水','已收藏'];
@@ -348,6 +350,7 @@ function refreshDay(){
 document.addEventListener('visibilitychange',refreshDay);
 setInterval(refreshDay,60000);
 window.addEventListener('hashchange',()=>{modal.close();render(true)});
+Oracle.restore();
 render(true)
 
 

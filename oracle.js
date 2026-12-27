@@ -75,7 +75,7 @@ window.Oracle=(()=>{
     <div class="subtle">本机主题分类 · ${intents[intent][0]}　${spreads[t.spreadId][0]} · ${t.cards.filter(c=>c.rev).length} 张逆位</div>
     ${parts.map(([a,b])=>`<section><b>${a}</b><p>${esc(b)}</p></section>`).join('')}
     <details class="ai-detail" ${t.generative?'open':''}><summary>用本地 AI 生成行动建议</summary>
-    <p class="subtle">可选的 Qwen 根据问题和本次牌义，在本机补充行动建议。首次使用需从 jsDelivr 和 Hugging Face 下载约 550 MB 运行组件与模型，建议在电脑上使用。模型可能误读牌义，请结合自己的情况判断。</p>
+    <p class="subtle">可选的 Qwen 根据问题和本次牌义，在本机补充行动建议。首次使用需从 jsDelivr 和 Hugging Face 下载约 550 MB 运行组件与模型，适合内存充足的电脑，加载可能较慢，内存不足时页面可能退出。开始前会在此标签页临时备份本次抽牌，重要记录建议先写入手记。模型有时会偏题，建议对照原始牌义。</p>
     <div class="ai-answer" aria-live="polite">${esc(t.generative||'')}</div>
     <div class="actions"><button class="secondary" data-oracle="run">${t.generative?'重新生成':'加载并生成'}</button><button class="text-btn" data-oracle="stop" hidden>取消</button></div></details>
     <p class="subtle">综合解牌使用本机分类模型和牌阵规则。选择上方主题可以调整解读，保存手记时一同收录。</p></div>`;
@@ -83,8 +83,30 @@ window.Oracle=(()=>{
  function collect(t){
     if(t.draft)t.draft.report=interpret(t).full+(t.generative?'\n\n本地模型解读\n'+t.generative:'');
  }
+ const recoveryKey='astrarium:pending-reading';
+ function clearBackup(){try{sessionStorage.removeItem(recoveryKey)}catch{}}
+ function backup(t){
+   try{
+     sessionStorage.setItem(recoveryKey,JSON.stringify({saved:Date.now(),id:t.spreadId,cards:t.cards,question:t.question,day:t.day,reverse:t.reverse,context:t.context,intent:t.intent}));
+     return true;
+   }catch{return false}
+ }
+ function restore(){
+   try{
+     const raw=sessionStorage.getItem(recoveryKey);if(!raw)return;
+     const r=JSON.parse(raw);
+     if(location.hash!=='#tarot'||!Number.isInteger(r.id)||!spreads[r.id]||Date.now()-r.saved>3600000||!/^\d{4}-\d{2}-\d{2}$/.test(r.day))return;
+     if(!Array.isArray(r.cards)||r.cards.length!==spreads[r.id][2].length||!r.cards.every(c=>Number.isInteger(c.id)&&Deck[c.id]&&typeof c.rev==='boolean'))return;
+     if(new Set(r.cards.map(c=>c.id)).size!==r.cards.length)return;
+     const context=r.context?.type==='daily'?{type:'daily',day:r.day,title:String(r.context.title),detail:String(r.context.detail)}:null;
+     spreadId=r.id;question=String(r.question||'').slice(0,120);reverse=!!r.reverse;
+     const intent=Number.isInteger(r.intent)&&intents[r.intent]?r.intent:undefined;
+     tarot={spreadId,question,reverse,intent,context,day:r.day,cards:r.cards.slice(),source:[],restored:true};
+     finishReading();
+   }catch{tarot=null}finally{clearBackup()}
+ }
  let worker=null,timeout,job=null;
- function cancel(){if(worker)worker.terminate();worker=null;clearTimeout(timeout);job=null}
+ function cancel(){clearBackup();if(worker)worker.terminate();worker=null;clearTimeout(timeout);job=null}
  function show(t,msg,running){
     if(t!==tarot||!document.querySelector('#oracle'))return;
     $('#oracle .ai-answer').textContent=msg;
@@ -92,9 +114,11 @@ window.Oracle=(()=>{
     $('#oracle [data-oracle=stop]').hidden=!running;
  }
  function generate(t){
-    if(job)cancel();job=t;
+    if(job)cancel();
+    if(!backup(t)){show(t,'此浏览器无法暂存牌面。请先将本次解读保存到手记，并允许标签页存储后再试。',false);return}
+    job=t;
     try{
-      const {ar,label,parts}=interpret(t);
+      const {ar,label}=interpret(t);
       const focus=ar[[0,1,3,0,6,9][t.spreadId]];
       const context=ar.length===1?'':ar.map(c=>c.slot+' · '+c.keys).join('；')+'。';
       const request=`我的问题：${t.question||focus.ask}
@@ -109,10 +133,10 @@ window.Oracle=(()=>{
         if(job!==t)return;
         if(data.error)return fail();
         if(data.unrelated){
-           clearTimeout(timeout);job=null;
+           cancel();
            show(t,'模型的建议与这组牌关联较弱，已舍弃。可以先从这个问题想起：'+focus.ask,false);return
         }
-        if(data.text){clearTimeout(timeout);job=null;t.generative=focus.slot+' · '+focus.name+(focus.rev?'逆位':'正位')+'\n'+data.text;collect(t);show(t,t.generative,false);$('#oracle [data-oracle=run]').textContent='重新生成'}
+        if(data.text){cancel();t.generative=focus.slot+' · '+focus.name+(focus.rev?'逆位':'正位')+'\n'+data.text;collect(t);show(t,t.generative,false);$('#oracle [data-oracle=run]').textContent='重新生成'}
         else show(t,data.status,true);
       };
       timeout=setTimeout(fail,600000);
@@ -129,7 +153,7 @@ window.Oracle=(()=>{
     if(a==='stop'){cancel();show(tarot,tarot.generative||'已取消生成。',false)}
     if(a==='run')generate(tarot)
  });
- window.addEventListener('hashchange',()=>{if(job)cancel()});
- return {panel,collect,predict,interpret,cancel}
+ window.addEventListener('hashchange',()=>{if(worker)cancel()});
+ return {panel,collect,predict,interpret,cancel,restore}
 })();
 
