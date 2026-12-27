@@ -74,8 +74,8 @@ window.Oracle=(()=>{
    return `<div class="oracle" id="oracle"><div class="row"><h3>${ic('star',22)} AI 综合解牌</h3>${selector('aiIntent',[['auto','自动识别'],...intents.map((x,i)=>[i,x[0]])],t.intent??'auto','aria-label="问题主题"')}</div>
     <div class="subtle">本机主题分类 · ${intents[intent][0]}　${spreads[t.spreadId][0]} · ${t.cards.filter(c=>c.rev).length} 张逆位</div>
     ${parts.map(([a,b])=>`<section><b>${a}</b><p>${esc(b)}</p></section>`).join('')}
-    <details class="ai-detail" ${t.generative?'open':''}><summary>用本地语言模型深入解读</summary>
-    <p class="subtle">可选的 Qwen 生成式解读会在本机运行。首次使用需从 jsDelivr 和 Hugging Face 下载约 550 MB 运行组件与模型，建议在电脑上使用。模型可能误读牌义，请结合自己的情况判断。</p>
+    <details class="ai-detail" ${t.generative?'open':''}><summary>用本地 AI 生成行动建议</summary>
+    <p class="subtle">可选的 Qwen 根据问题和本次牌义，在本机补充行动建议。首次使用需从 jsDelivr 和 Hugging Face 下载约 550 MB 运行组件与模型，建议在电脑上使用。模型可能误读牌义，请结合自己的情况判断。</p>
     <div class="ai-answer" aria-live="polite">${esc(t.generative||'')}</div>
     <div class="actions"><button class="secondary" data-oracle="run">${t.generative?'重新生成':'加载并生成'}</button><button class="text-btn" data-oracle="stop" hidden>取消</button></div></details>
     <p class="subtle">综合解牌使用本机分类模型和牌阵规则。选择上方主题可以调整解读，保存手记时一同收录。</p></div>`;
@@ -94,8 +94,13 @@ window.Oracle=(()=>{
  function generate(t){
     if(job)cancel();job=t;
     try{
-      const {ar,label}=interpret(t);
-      const request=`问题：${t.question||'今天可以留意什么？'}。主题：${label}。牌阵：${spreads[t.spreadId][0]}。以下是按照牌位列出的实际牌面和关键词：\n${ar.map(c=>`${c.slot}：${c.name}${c.rev?'逆位':'正位'}，${c.keys}。${ar.length<=3?c.meaning:''}`).join('\n')}\n请用简体中文，紧扣关键牌与问题，给出一项今天能试的行动，80至100字。不要添加其他牌。`;
+      const {ar,label,parts}=interpret(t);
+      const focus=ar[[0,1,3,0,6,9][t.spreadId]];
+      const context=ar.length===1?'':ar.map(c=>c.slot+' · '+c.keys).join('；')+'。';
+      const request=`我的问题：${t.question||focus.ask}
+背景：${label}。${context}
+核心提示：${focus.meaning}
+根据核心提示，用“你可以”开头，写一个今天就能做的具体行动，带一个例子。只回答两句话，60字以内。`;
       show(t,'正在载入本地模型…',true);
       if(!worker)worker=new Worker('qwen.js',{type:'module'});
       const fail=()=>{show(t,'本地语言模型未能完成解读。请检查网络和设备可用内存，或使用上方已生成的综合解牌。',false);cancel()};
@@ -103,7 +108,11 @@ window.Oracle=(()=>{
       worker.onmessage=({data})=>{
         if(job!==t)return;
         if(data.error)return fail();
-        if(data.text){clearTimeout(timeout);job=null;t.generative=data.text;collect(t);show(t,data.text,false);$('#oracle [data-oracle=run]').textContent='重新生成'}
+        if(data.unrelated){
+           clearTimeout(timeout);job=null;
+           show(t,'模型的建议与这组牌关联较弱，已舍弃。可以先从这个问题想起：'+focus.ask,false);return
+        }
+        if(data.text){clearTimeout(timeout);job=null;t.generative=focus.slot+' · '+focus.name+(focus.rev?'逆位':'正位')+'\n'+data.text;collect(t);show(t,t.generative,false);$('#oracle [data-oracle=run]').textContent='重新生成'}
         else show(t,data.status,true);
       };
       timeout=setTimeout(fail,600000);
