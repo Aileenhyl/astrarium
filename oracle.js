@@ -95,15 +95,15 @@ window.Oracle=(()=>{
     if(job)cancel();job=t;
     try{
       const {ar,label}=interpret(t);
-      const request=`问题：${t.question||'今天可以留意什么？'}。主题：${label}。牌阵：${spreads[t.spreadId][0]}。以下是按照牌位列出的实际牌面和关键词：\n${ar.map(c=>`${c.slot}：${c.name}${c.rev?'逆位':'正位'}，${c.keys}。`).join('\n')}\n请参考上述牌位，用简体中文从整体解读该问题，点出关键牌之间的联系，给出一个可操作的行动，用一段150字左右的文字回答。`;
+      const request=`问题：${t.question||'今天可以留意什么？'}。主题：${label}。牌阵：${spreads[t.spreadId][0]}。以下是按照牌位列出的实际牌面和关键词：\n${ar.map(c=>`${c.slot}：${c.name}${c.rev?'逆位':'正位'}，${c.keys}。${ar.length<=3?c.meaning:''}`).join('\n')}\n请用简体中文，紧扣关键牌与问题，给出一项今天能试的行动，80至100字。不要添加其他牌。`;
       show(t,'正在载入本地模型…',true);
       if(!worker)worker=new Worker('qwen.js',{type:'module'});
-      const fail=()=>{show(t,'本地语言模型未加载成功。请检查网络和设备可用内存，或使用上方已生成的综合解牌。',false);cancel()};
+      const fail=()=>{show(t,'本地语言模型未能完成解读。请检查网络和设备可用内存，或使用上方已生成的综合解牌。',false);cancel()};
       worker.onerror=fail;
       worker.onmessage=({data})=>{
         if(job!==t)return;
         if(data.error)return fail();
-        if(data.text){clearTimeout(timeout);job=null;t.generative=data.text;collect(t);show(t,data.text,false)}
+        if(data.text){clearTimeout(timeout);job=null;t.generative=data.text;collect(t);show(t,data.text,false);$('#oracle [data-oracle=run]').textContent='重新生成'}
         else show(t,data.status,true);
       };
       timeout=setTimeout(fail,600000);
