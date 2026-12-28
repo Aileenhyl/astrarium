@@ -57,10 +57,10 @@ function sectionNav(tab){
 }
 function nav(){
  let tab=activePage();
- $('#header').innerHTML=`<div class="top wrap"><a class="brand" href="#home"><img src="mark.svg" width="48" height="48" alt=""><span>西玄天象仪<small>ASTRARIUM</small></span></a>
+ $('#header').innerHTML=`<div class="top wrap"><a class="brand" href="#home" aria-label="星帷 Asterveil 首页"><img src="mark.svg" width="48" height="48" alt=""><span>星帷<small>ASTERVEIL</small></span></a>
  <nav aria-label="主导航">${[0,1,2,3,9].map(i=>`<a href="#${pages[i]}" ${groupOf(tab)===groupOf(i)?'aria-current="page"':''}>${({0:'首页',1:'塔罗',2:'星盘',3:'水晶',9:'探索'})[i]}</a>`).join('')}</nav>
  <div class="userbar"><a class="journal-link ${tab===4?'gold':''}" href="#journal" aria-label="星象手记">${ic('book',21)}<span>星象手记</span></a><button class="round profile" data-a="profile" aria-label="出生资料" title="出生资料">${profile?glyph(sign(natal().sun)):ic('user',19)}</button></div></div>`;
- document.title='西玄天象仪 · '+(tab?names[tab]:'今日天象');
+ document.title='星帷 · '+(tab?names[tab]:'今日天象');
 }
 function render(top=false){
  nav();const tab=activePage();main.className=pages[tab];
@@ -298,7 +298,7 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'close':modal.close();break;
  case 'sky':skyInfo();break;
- case 'about':pop('关于西玄天象仪',`<p>这是一座随日历转动的私人观星台。日运以北京时间每日正午为准，本命盘依据出生当地时间与 UTC 时差计算，采用热带黄道、地心黄经和等宫制。</p><p>行星位置、月相和照明比例均为近似值。时间范围为 1900 至 2050 年，靠近星座交界时结果可能有偏差。星盘中的青线对应约 60°、120°，红线对应约 90°、180°。</p><p>日运由预写的星象主题和练习组合而成。个人日运还会用到本命太阳、月亮、水星、金星。塔罗从 78 张牌中随机抽取，同一牌阵内不重复，问题主题由本机分类模型识别，综合解读结合牌位、元素、正逆位和预写内容。可选的生成式解读只在点击加载后下载模型，在浏览器中推理。塔罗、星座解读与水晶象征仅供娱乐和自我反思。</p><p class="muted">出生资料、收藏、手记、手链设计、投骰记录只存放在当前浏览器。清除出生资料不会清除已保存的手记。</p>`);break;
+ case 'about':pop('关于星帷 <small>ASTERVEIL</small>',`<p>这是一座随日历转动的私人观星台。日运以北京时间每日正午为准，本命盘依据出生当地时间与 UTC 时差计算，采用热带黄道、地心黄经和等宫制。</p><p>行星位置、月相和照明比例均为近似值。时间范围为 1900 至 2050 年，靠近星座交界时结果可能有偏差。星盘中的青线对应约 60°、120°，红线对应约 90°、180°。</p><p>日运由预写的星象主题和练习组合而成。个人日运还会用到本命太阳、月亮、水星、金星。塔罗从 78 张牌中随机抽取，同一牌阵内不重复，问题主题由本机分类模型识别，综合解读结合牌位、元素、正逆位和预写内容。可选的生成式解读只在点击加载后下载模型，在浏览器中推理。塔罗、星座解读与水晶象征仅供娱乐和自我反思。</p><p class="muted">出生资料、收藏、手记、手链设计、投骰记录只存放在当前浏览器。清除出生资料不会清除已保存的手记。</p>`);break;
  case 'date':pop('选择日期',`<label>天象日期（北京时间）<input id="newDay" type="date" min="1900-01-01" max="2050-12-31" value="${activeDay}"></label><div class="actions"><button class="secondary" data-a="today">回到今天</button><button class="primary" data-a="setDay">查看天象</button></div>`); break;
  case 'setDay':if($('#newDay').validity.valid)setDay($('#newDay').value);else toast('日期超出范围');break;
  case 'today':setDay(today());break;

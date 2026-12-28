@@ -1,6 +1,6 @@
-# 西玄天象仪 · Astrarium
+# 星帷 · Asterveil
 
-[打开西玄天象仪](https://aileenhyl.github.io/astrarium/)
+[打开星帷](https://aileenhyl.github.io/astrarium/)
 
 中文单页观星与自我探索工具。支持桌面浏览器和手机，无需注册。
 

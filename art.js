@@ -23,7 +23,7 @@
   window.cardArt = function(index) {
     const idx = Number(index), back = idx < 0, m = idx >= 0 && idx < 22
     const suit=Math.floor((idx-22)/14), rank=(idx-22)%14+1
-    const title = back ? 'Astrarium' : m ? major[idx] : ranks[rank-1]+' of '+suits[suit]
+    const title = back ? '星帷 · Asterveil 塔罗牌背' : m ? major[idx] : ranks[rank-1]+' of '+suits[suit]
     const [D,B,A,T] = palette[back?0:m?[0,1,3,4,1,5,1,2,5,0,3,2,4,0,2,1,3,0,2,5,3,4][idx]:[1,2,3,4][suit]]
     const u='astArt'+(++serial)+'-'
     const G='#e6b873',L='#ffe7ae',g='url(#'+u+'gold)',b='url(#'+u+'bg)',h='url(#'+u+'light)'

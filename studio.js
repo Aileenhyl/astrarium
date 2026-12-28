@@ -4,6 +4,7 @@
 
 const $=s=>document.querySelector(s),TAU=2*Math.PI,ivory='#fff2d6',gold='#efcf93';
 const serif='"Astral","Songti SC",STSong,"Noto Serif CJK SC",serif';
+const brandCN='星帷',brandEN='A S T E R V E I L';
 const sans='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
 const accent=['#6921a7','#d96995','#8a9ead','#e88b11','#151a29','#259ebd','#bf3110','#087658','#728bce'];
 const light=['#dfbaff','#ffdce5','#f4ffff','#fff1a7','#8292aa','#b8f4ff','#ffab5d','#8be6ac','#fffbe8'];
@@ -129,6 +130,18 @@ function pearl(c,img,i,k,x,y,r){
 function point(k){
  const a=TAU*k/n();return [500+362*Math.sin(a),500-362*Math.cos(a)]
 }
+function paintSignature(c,x,y,size,col,maxWidth){
+ const latin='Georgia,serif',cnSize=Math.round(size*1.15),gap=size*2;
+ c.save();
+ c.font=`700 ${cnSize}px ${serif}`;const cn=c.measureText(brandCN).width;
+ c.font=`400 ${size}px ${latin}`;const en=c.measureText(brandEN).width;
+ const width=cn+gap+en,scale=Math.min(1,maxWidth/width);
+ c.translate(x,y);c.scale(scale,scale);
+ drawText(c,brandCN,-(en+gap)/2,0,cnSize,col,serif,cn+1,700);
+ sparkle(c,(cn-en)/2,0,size*.48,col);
+ drawText(c,brandEN,(cn+gap)/2,0,size,col,latin,en+1,400);
+ c.restore()
+}
 function paintChain(canvas,img){
  const c=canvas.getContext('2d');c.save();c.scale(canvas.width/1000,canvas.height/1000);
  c.fillStyle='#05191e';c.fillRect(0,0,1000,1000);halo(c,475,400,590,'#15504c');stars(c,1000,1000,3215,gold,290);
@@ -144,7 +157,7 @@ function paintChain(canvas,img){
  for(let d of [-1,1])line(c,500+35*d,373,500+112*d,373,gold+'85',1.6);
  drawText(c,chainName(),500,475,60,ivory,serif,cap*1.65);
  drawText(c,`${n()} 颗  /  ${chain.mm} mm`,500,554,34,gold,sans,cap*1.4,400);
- drawText(c,'A S T R A R I U M',500,620,22,gold,'Georgia,serif',cap*1.42,400);
+ paintSignature(c,500,620,22,gold,cap*1.42);
  c.restore()
 }
 
@@ -223,7 +236,7 @@ function paintPoster(canvas,data,card,assets){
  
  drawText(c,g[0]+' · '+g[2]+'元素',right,1368,38,ivory,serif,396);
  drawText(c,g[3],right,1432,35,accent,sans,390,400);
- drawText(c,'西玄天象仪',386,1524,27,accent,serif,224,400);sparkle(c,498,1524,15,accent);drawText(c,'A S T R A R I U M',656,1524,27,accent,'Georgia,serif',260,400)
+ paintSignature(c,540,1524,27,accent,760)
 }
 
 
@@ -381,7 +394,7 @@ function poster(){
 async function mount(){
  const can=$('#st-bracelet')||$('#st-poster');if(!can)return;
  const id=++renderId,btn=$('[data-studio="download"]');btn.disabled=true;
- const ready=document.fonts?.load?.('700 28px Astral','水晶手链'+(can.id==='st-bracelet'?chainName():stones[fates.gem][0])).catch(()=>null);
+ const ready=document.fonts?.load?.('700 28px Astral',brandCN+'水晶手链'+(can.id==='st-bracelet'?chainName():stones[fates.gem][0])).catch(()=>null);
  try{
   if(can.id==='st-bracelet'){
    mountSwatches($('#st-editor'));
