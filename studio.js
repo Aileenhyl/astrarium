@@ -14,17 +14,37 @@ const colors=[
  ['绯霞','#331923','#8b4254','#ffdcaa','#fff1db']
 ];
 const templates=[[0,8,2,0,5,8],[1,8,2,1,0,8],[2,8,5,2,4,5],[3,6,2,3,4,2],[4,0,2,4,3,4],[5,2,8,5,7,2],[6,3,4,6,3,2],[7,2,3,7,4,2],[8,0,2,8,5,2]];
-const validGem=i=>Number.isInteger(i)&&i>=0&&i<9;
+const validGem=i=>Number.isInteger(i)&&i>=0&&i<stones.length;
+const pageSize=9;
+let pickerQuery='',pickerGroup='',pickerPage=0;
+const sampleCache=new Map();
+function beadImage(i){
+ if(!window.GemCatalog?.image)return null;
+ if(!sampleCache.has(i)){
+  const bead=window.GemCatalog.image(i);
+  if(!bead)return null;
+  if(sampleCache.size>=48)sampleCache.delete(sampleCache.keys().next().value);
+  sampleCache.set(i,bead)
+ }
+ return sampleCache.get(i)
+}
 const validDraft=d=>d&&Array.isArray(d.beads)&&d.beads.length>=10&&d.beads.length<=32&&d.beads.every(validGem)&&[6,8,10,12,14].includes(d.mm)&&typeof d.name==='string';
 let designs=[],initialized=false;
-const fillPattern=(i,n)=>Array.from({length:n},(_,k)=>templates[i][Math.min(k,n-k)%6]);
+
+function fillPattern(i,total){
+ // Preserve every original arrangement. Additional center stones repeat symmetrically with elemental accents.
+ const accents={风:[8,5],水:[8,0],火:[3,4],土:[4,7]};
+ const pattern=templates[i]||(()=>{const [a,b]=accents[stones[i][2]]||[8,4];return [i,a,2,i,b,i]})();
+ return Array.from({length:total},(_,k)=>pattern[Math.min(k,total-k)%pattern.length])
+}
+ 
 const cloneDraft=d=>({name:d.name,mm:d.mm,beads:d.beads.slice()});
 let chain={name:'月落星河',mm:10,beads:fillPattern(0,20)};
 function init(){
  if(initialized)return;
  const list=read('bracelets',[]);
  designs=Array.isArray(list)?list.filter(validDraft):[];
- if(designs.length)chain=cloneDraft(designs[0]);
+ if(designs.length){chain=cloneDraft(designs[0]);focusStone(chain.beads[0])}
  initialized=true
 }
 let selected=0,nextMode=false,history=[],theme=0,nickname='',includeCard=true,renderId=0;
@@ -77,7 +97,15 @@ function cropGem(c,img,i,x,y,r,zoom=1){
  c.drawImage(img,dw*(i%3+.5)-sw/2,dh*(Math.floor(i/3)+.5)-sh/2,sw,sh,x-r,y-r,2*r,2*r)
 }
 function pearl(c,img,i,k,x,y,r){
+ 
+ const canvas=beadImage(i);
+ if(canvas){c.drawImage(canvas,x-r,y-r,r*2,r*2);return}
+ if(i>=9){
+  const tint=stones[i][6];
+  disc(c,x,y,r,stops(c.createRadialGradient(x-r*.4,y-r*.43,1,x,y,r),[[0,'#fffce7'],[.18,tint],[.63,tint],[.95,'#101d2f'],[1,tint]]));return
+ }
  const random=rand(1531+k*576+i*99);
+ 
  c.save();c.translate(x,y);c.scale(r/100,r/100);
  disc(c,0,0,100,stops(c.createRadialGradient(-20,-34,1,0,0,103),[[0,light[i]],[.6,accent[i]],[.91,deep[i]],[1,light[i]]]));
  c.clip();c.save();c.rotate(random()*TAU);
@@ -183,7 +211,16 @@ function paintPoster(canvas,data,card,assets){
   drawText(c,`${k.name} · ${card.rev?'逆位':'正位'}`,left,1368,38,ivory,serif,390);
   drawText(c,k[card.rev?'down':'up'].split('｜')[0],left,1432,35,accent,sans,390,400)
  }
- halo(c,right,1176,200,g[6]+'72');c.save();c.globalCompositeOperation='screen';cropGem(c,img,data.gem,right,1176,145);c.restore();
+ 
+ halo(c,right,1176,200,g[6]+'72');
+ if(data.gem<9&&img){
+  c.save();c.globalCompositeOperation='screen';cropGem(c,img,data.gem,right,1176,145);c.restore()
+ }else{
+  disc(c,right,1176,129,null,accent+'6e',1.5);disc(c,right,1176,136,null,accent+'50',1);
+  sparkle(c,right+129,1176,15,accent);sparkle(c,right-129,1176,15,accent);
+  pearl(c,img,data.gem,0,right,1176,117)
+ }
+ 
  drawText(c,g[0]+' · '+g[2]+'元素',right,1368,38,ivory,serif,396);
  drawText(c,g[3],right,1432,35,accent,sans,390,400);
  drawText(c,'西玄天象仪',386,1524,27,accent,serif,224,400);sparkle(c,498,1524,15,accent);drawText(c,'A S T R A R I U M',656,1524,27,accent,'Georgia,serif',260,400)
@@ -191,9 +228,92 @@ function paintPoster(canvas,data,card,assets){
 
 
 const act=(op,v='')=>`data-studio="${op}" data-sv="${v}"`;
-const stoneSwatch=i=>`<span class="st-gem" style="--st-b:${accent[i]};--st-d:${deep[i]};--st-l:${light[i]}"></span>`;
+
+function stoneSwatch(i,small=false){
+ const color=stones[i][6];
+ const fallback=`--st-b:${accent[i]||color};--st-d:${deep[i]||'#101c28'};--st-l:${light[i]||'#f5f3ef'}`;
+ const px=small?44:96;
+ return `<span class="st-gem" style="${fallback}" aria-hidden="true"><canvas width="${px}" height="${px}" data-st-bead="${i}"></canvas></span>`
+}
+function mountSwatches(scope){
+ if(!scope?.querySelectorAll)return;
+ scope.querySelectorAll('canvas[data-st-bead]:not([data-painted])').forEach(canvas=>{
+  const pearl=beadImage(Number(canvas.dataset.stBead));
+  if(!pearl)return;
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.drawImage(pearl,0,0,canvas.width,canvas.height);
+  canvas.dataset.painted='true'
+ })
+}
+const groups=()=>window.GemCatalog?.groups||[...new Set(stones.map(g=>g[7]).filter(Boolean))];
+function filterGroups(){
+ const counts=new Map();
+ for(const g of stones)counts.set(g[7],(counts.get(g[7])||0)+1);
+ const used=new Set(chain.beads),loved=new Set(typeof favs==='undefined'?[]:favs);
+ const all=[['','全部分类',stones.length],['@chain','本串用料',used.size],['@favs','我的收藏',loved.size],...groups().map(k=>[k,k,counts.get(k)])];
+ return all.map(([key,name,count])=>`<option value="${esc(key)}" ${pickerGroup===key?'selected':''}>${esc(name)}${count!=null?' · '+count:''}</option>`).join('')
+}
+function matchingStones(){
+ const q=pickerQuery.trim(),fold=v=>String(v||'').toLowerCase().replace(/[\s·-]/g,'');
+ const ids=stones.map((g,i)=>i).filter(i=>{
+  if(pickerGroup==='@chain'&&!chain.beads.includes(i))return false;
+  if(pickerGroup==='@favs'&&(typeof favs==='undefined'||!favs.includes(i)))return false;
+  if(pickerGroup&&pickerGroup[0]!=='@'&&pickerGroup!==stones[i][7])return false;
+  if(!q)return true;
+  if(window.GemCatalog?.match)return window.GemCatalog.match(i,q);
+  return [0,1,2,3,7,8].some(pos=>fold(stones[i][pos]).includes(fold(q)))
+ });
+ if(q){
+  const term=fold(q);
+  const rank=i=>{
+   const [cn,en]=stones[i],aliases=String(stones[i][8]||'').split(/\s+/);
+   if(fold(cn)===term)return 0;
+   if([en,...aliases].some(v=>fold(v)===term))return 1;
+   if(fold(cn).startsWith(term)||fold(en).startsWith(term))return 2;
+   return 3
+  };
+  ids.sort((a,b)=>rank(a)-rank(b))
+ }
+ return ids
+}
+function focusStone(i){
+ pickerQuery='';pickerGroup='';pickerPage=Math.floor(i/pageSize)
+}
+function paletteOptions(){
+ const ids=matchingStones(),total=ids.length,pages=Math.ceil(total/pageSize);
+ pickerPage=Math.max(0,Math.min(pages-1,pickerPage));
+ const first=pickerPage*pageSize;
+ const nav=pages>1?`<div class="st-pagenav">
+ <button aria-label="上一页水晶" ${act('page',-1)} ${pickerPage===0?'disabled':''}>${ic('prev',16)}</button>
+ <select id="st-jump" aria-label="切换水晶页码">${Array.from({length:pages},(_,i)=>`<option value="${i}" ${pickerPage===i?'selected':''}>${i+1} / ${pages}</option>`).join('')}</select>
+ <button aria-label="下一页水晶" ${act('page',1)} ${pickerPage+1>=pages?'disabled':''}>${ic('next',16)}</button></div>`:'';
+ const tiles=ids.slice(first,first+pageSize).map(i=>{
+  const t=stones[i],alias=String(t[8]||'').trim().split(/\s+/).find(k=>k.includes(pickerQuery.trim())&&pickerQuery.trim()&&!t[0].includes(pickerQuery.trim()));
+  const hint=[t[0],t[1],t[8],t[7],t[3]].filter(Boolean).join(' · ');
+  return `<button ${act('replace',i)} aria-label="替换为${esc(t[0])}" aria-pressed="${chain.beads[selected]===i}" title="${esc(hint)}">${stoneSwatch(i)}<span>${esc(t[0])}</span>${alias?`<small>${esc(alias)}</small>`:''}</button>`
+ }).join('');
+ const empty=pickerGroup==='@favs'&&!pickerQuery.trim()?'还没有收藏，先去水晶图鉴收藏喜欢的水晶。':'没找到匹配的水晶，可以缩短关键词或切换分类。';
+ return `<div class="st-resultbar"><span role="status">${total?`共 ${total} 种`:'暂无匹配'}${pickerQuery||pickerGroup?`<button ${act('reset')} class="st-clear">重置</button>`:''}</span>${nav}</div>
+ ${total?`<div class="st-palette">${tiles}</div>`:`<div class="st-none"><p>${empty}</p><button ${act('reset')}>查看全部水晶</button></div>`}`
+}
+function palette(){
+ return `<div class="st-find"><input type="search" id="st-search" maxlength="64" autocomplete="off" aria-label="搜索中文、别名或英文" placeholder="中文、别名或英文" value="${esc(pickerQuery)}">
+ <select id="st-category" aria-label="水晶分类">${filterGroups()}</select></div>
+ <div id="st-results">${paletteOptions()}</div>`
+}
+function refreshPalette(){
+ const results=$('#st-results');if(!results)return;
+ const prior=document.activeElement;
+ results.innerHTML=paletteOptions();mountSwatches(results);
+ if(prior?.id==='st-jump')$('#st-jump')?.focus({preventScroll:true});
+ else if(prior?.dataset?.studio==='page'){
+  const to=results.querySelector(`[data-studio="page"][data-sv="${prior.dataset.sv}"]:not(:disabled)`)||results.querySelector('#st-jump');
+  to?.focus({preventScroll:true})
+ }
+}
+ 
 function archive(){
- return designs.length?`<section class="st-archive"><h2>我的设计 <small>保存在本机</small></h2><div>${designs.map((d,i)=>`<div class="st-design"><button ${act('load',i)}><span>${d.beads.slice(0,8).map(stoneSwatch).join('')}</span><strong>${esc(d.name)}</strong><small>${d.beads.length} 颗 · ${d.mm} mm</small></button><button ${act('remove',i)} class="text-btn" aria-label="删除设计 ${esc(d.name)}">删除</button></div>`).join('')}</div></section>`:''
+ return designs.length?`<section class="st-archive"><h2>我的设计 <small>保存在本机</small></h2><div>${designs.map((d,i)=>`<div class="st-design"><button ${act('load',i)}><span>${d.beads.slice(0,8).map(i=>stoneSwatch(i,true)).join('')}</span><strong>${esc(d.name)}</strong><small>${d.beads.length} 颗 · ${d.mm} mm</small></button><button ${act('remove',i)} class="text-btn" aria-label="删除设计 ${esc(d.name)}">删除</button></div>`).join('')}</div></section>`:''
 }
 function buttons(){
  return chain.beads.map((id,i)=>{
@@ -215,12 +335,14 @@ function editor(){
    <strong aria-live="polite">第 ${selected+1} 颗 · ${stones[chain.beads[selected]][0]}</strong>
    <button ${act('step',1)} class="round" aria-label="选中后一颗">${ic('next',16)}</button>
   </div>
+  <div class="st-chosen"><span>${esc(stones[chain.beads[selected]][1])}</span> · ${esc(stones[chain.beads[selected]][3])}</div>
   <div class="st-group"><button ${act('swap',-1)}>向前换位</button><button ${act('swap',1)}>向后换位</button><button ${act('undo')} ${history.length?'':'disabled'}>撤销</button></div>
  </div>
  <div class="st-settings panel">
   <div class="row"><h3>挑选水晶</h3><label class="check"><input id="st-auto" type="checkbox" ${nextMode?'checked':''}>替换后选下一颗</label></div>
-  <div class="st-palette">${stones.map((s,i)=>`<button ${act('replace',i)} aria-pressed="${chain.beads[selected]===i}">${stoneSwatch(i)}<span>${s[0]}</span></button>`).join('')}</div>
+  ${palette()}
   <div class="st-group st-modes"><button ${act('random')}>随机配色</button>${validGem(gem)?`<button ${act('guardian',gem)}>${ic('star',16)}本命配色</button>`:'<a href="#guardian">匹配守护水晶</a>'}</div>
+  <button class="st-centerstone" ${act('guardian',chain.beads[selected])}>${ic('gem',16)} 以${esc(stones[chain.beads[selected]][0])}为主石重新搭配</button>
   ${validGem(gem)?`<p class="subtle">本命配色以${stones[gem][0]}为主石，保留当前颗数和珠径。</p>`:''}
   <div class="st-pair">${switcher('count','颗数',n(),10,32)}${switcher('diam','珠径',chain.mm+' mm',6,14)}</div>
   <p class="subtle">内围约 ${inner()} cm，按圆珠紧密排列估算，实际尺寸可能有差异。</p>
@@ -229,7 +351,7 @@ function editor(){
  </div>
  </div><div class="st-bom"><b>用料清单</b> ${countList().map(([s,q])=>`<span>${s} × ${q}</span>`).join('')}</div>${archive()}`
 }
-function bracelet(){init();return `<div class="wrap inside st-wrap">${pageHead('CRYSTAL STUDIO','水晶手链 DIY','先点选手链上的圆珠，再从色板中选择水晶替换。')}<section id="st-editor">${editor()}</section></div>`}
+function bracelet(){init();return `<div class="wrap inside st-wrap">${pageHead('CRYSTAL STUDIO','水晶手链 DIY','点选一颗圆珠，再从水晶库中选择水晶替换。')}<section id="st-editor">${editor()}</section></div>`}
 const validCard=c=>c&&Number.isInteger(c.id)&&c.id>=0&&c.id<78;
 function discoverFate(){
  fates={...window.fateData()};
@@ -259,10 +381,11 @@ function poster(){
 async function mount(){
  const can=$('#st-bracelet')||$('#st-poster');if(!can)return;
  const id=++renderId,btn=$('[data-studio="download"]');btn.disabled=true;
- const ready=document.fonts?.load?.('700 28px Astral','水晶手链').catch(()=>null);
+ const ready=document.fonts?.load?.('700 28px Astral','水晶手链'+(can.id==='st-bracelet'?chainName():stones[fates.gem][0])).catch(()=>null);
  try{
   if(can.id==='st-bracelet'){
-   const [img]=await Promise.all([image('crystals.webp'),ready]);if(renderId!==id||!can.isConnected)return;
+   mountSwatches($('#st-editor'));
+   const [img]=await Promise.all([window.GemCatalog?.image?null:image('crystals.webp'),ready]);if(renderId!==id||!can.isConnected)return;
    paintChain(can,img)
   }else{
    const card=includeCard?fates.card:null;
@@ -285,7 +408,7 @@ function snapshot(){
 }
 function matchGem(i){
  if(!validGem(i))return;
- snapshot();chain.beads=fillPattern(i,n());chain.name=stones[i][0]+'之环';selected=0
+ snapshot();focusStone(i);chain.beads=fillPattern(i,n());chain.name=stones[i][0]+'之环';selected=0
 }
 function useStone(i){init();
  matchGem(i);if(typeof modal!=='undefined'&&modal.open)modal.close();
@@ -314,6 +437,11 @@ document.addEventListener('click',e=>{
  if(['count','diam','replace','swap','random','load'].includes(op))snapshot();
  switch(op){
   case 'select':selected=v;break;
+  case 'page':pickerPage+=v;refreshPalette();return;
+  case 'reset':pickerGroup='';pickerQuery='';pickerPage=0;
+   if($('#st-search'))$('#st-search').value='';
+   if($('#st-category'))$('#st-category').value='';
+   refreshPalette();$('#st-search')?.focus({preventScroll:true});return;
   case 'step':selected=index(selected+v);break;
   case 'replace':chain.beads[selected]=v;if(nextMode)selected=index(selected+1);break;
   case 'count':if(v>0&&n()<32){chain.beads.splice(selected+1,0,chain.beads[selected]);selected++}
@@ -322,13 +450,13 @@ document.addEventListener('click',e=>{
   case 'swap':{const to=index(selected+v),b=chain.beads;[b[selected],b[to]]=[b[to],b[selected]];selected=to;break}
   case 'undo':if(history.length){const last=history.pop();chain=last.draft;selected=last.selected}break;
   case 'random':{
-   const items=Array.from({length:9},(_,i)=>i),seq=[];
+   const items=stones.map((_,i)=>i),seq=[];
    while(seq.length<3)seq.push(items.splice(Math.floor(Math.random()*items.length),1)[0]);
    chain.beads=Array.from({length:n()},(_,i)=>seq[[0,1,2,0,1,0][Math.min(i,n()-i)%6]]);selected=0;break
   }
   case 'guardian':matchGem(v);break;
   case 'save':storeDesign();break;
-  case 'load':chain=cloneDraft(designs[v]);selected=0;$('#st-editor').scrollIntoView({block:'start'});break;
+  case 'load':chain=cloneDraft(designs[v]);selected=0;focusStone(chain.beads[0]);$('#st-editor').scrollIntoView({block:'start'});break;
   case 'remove':pop('删除设计',`<p>要从本机删除「${esc(designs[v].name)}」吗？</p><div class="actions"><button class="secondary" data-a="close">取消</button><button class="primary" ${act('confirmed',v)}>删除</button></div>`);return;
   case 'confirmed':modal.close();designs.splice(v,1);save('bracelets',designs);break;
   case 'draw':if(!fates.card){fates.card={id:Math.floor(Math.random()*78),rev:Math.random()<.5};includeCard=true;save('studioCard:'+fates.day,fates.card)}break;
@@ -338,8 +466,17 @@ document.addEventListener('click',e=>{
  }
  refresh()
 });
-document.addEventListener('input',e=>{
+
+ document.addEventListener('change',e=>{
+  if(e.target.id==='st-category'){pickerGroup=e.target.value;pickerPage=0;refreshPalette()}
+  if(e.target.id==='st-jump'){pickerPage=Number(e.target.value);refreshPalette()}
+ });
+ document.addEventListener('compositionend',e=>{
+  if(e.target.id==='st-search'){pickerQuery=e.target.value;pickerPage=0;refreshPalette()}
+ });
+ document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='st-search'&&!e.isComposing){pickerQuery=t.value;pickerPage=0;refreshPalette()}
  if(t.id==='st-name'){chain.name=t.value;mount()}
  if(t.id==='st-nickname'){nickname=t.value;mount()}
  if(t.id==='st-auto')nextMode=t.checked;

@@ -29,7 +29,7 @@ const relative=d=>d===today()?'今日':'当日';
 const dateText=d=>`${d.slice(0,4)} 年 ${Number(d.slice(5,7))} 月 ${Number(d.slice(8,10))} 日　星期${'日一二三四五六'[new Date(d+'T12:00').getDay()]}`;
 const pages=['home','tarot','chart','stones','journal','synastry','calendar','guardian','bracelet','dice','numbers','poster','learn'],names=['首页','塔罗占卜','个人星盘','水晶图鉴','星象手记','双人合盘','月相日历','守护水晶','手链 DIY','占星骰子','生命灵数','每日命运卡','知识库'];
 const activePage=()=>Math.max(0,pages.indexOf(location.hash.slice(1)));
-let initialDay=today(),activeDay=initialDay,profile=read('profile',null),notes=read('notes',[]),favs=read('favs',[]),filters='全部',selectedBody=0,tarot=null,spreadId=0,question='',reverse=true,daySign=-1,noteDraft=null,toastTimer,profileFrom='';
+let initialDay=today(),activeDay=initialDay,profile=read('profile',null),notes=read('notes',[]),favs=read('favs',[]),selectedBody=0,tarot=null,spreadId=0,question='',reverse=true,daySign=-1,noteDraft=null,toastTimer,profileFrom='';
 function read(k,fallback){try{return JSON.parse(localStorage.getItem('astrarium:'+k))??fallback}catch{return fallback}}
 function save(k,val){try{localStorage.setItem('astrarium:'+k,JSON.stringify(val));return true}catch{toast('浏览器未能保存，当前页面仍可使用');return false}}
 function toast(t){let p=$('#toast');if(modal.open)modal.append(p);else document.body.append(p);p.textContent=t;p.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>p.classList.remove('show'),2400)}
@@ -130,8 +130,10 @@ function chartPage(){
  </div></div>
  <p class="subtle center">选择行星可查看对应解读。热带黄道 · ${hasTime?'等宫制 · ':''}位置为近似计算。${hasTime?'':'按出生地正午估算，月亮等可能跨星座，未计算上升、天顶和宫位。'}</p></div>`
 }
-function pickStone(e,seed){const a=stones.map((g,i)=>g[2]===e?i:-1).filter(i=>i>=0);return a[Math.floor(seed)%a.length]}
-function gemArt(i){return `<div class="gemArt" style="--tint:${stones[i][6]}"><div style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></div></div>`}
+function pickStone(e,seed){return GemCatalog.pick(e,seed)}
+function gemArt(i,bead=false){
+ if(bead||i>=9)return `<div class="gemArt cat-bead" style="--tint:${stones[i][6]}" aria-hidden="true"><gem-preview data-id="${i}"></gem-preview></div>`;
+ return `<div class="gemArt" style="--tint:${stones[i][6]}"><div style="background-position:${(i%3)*50}% ${Math.floor(i/3)*50}%"></div></div>`}
 function stoneBanner(i,words,from=''){let g=stones[i];return `<button class="stone-banner" data-a="stone" data-v="${i}" data-origin="${from}">${gemArt(i)}<span><small>${words} · ${g[2]}元素</small><strong>${g[0]}　${g[3]}</strong></span>${ic('gem')}</button>`}
 function dayReading(){
  let s=sky(),p=phaseIndex(s),b=profile?natal():null,personal=daySign===-1&&!!b,base=personal?sign(b.sun):daySign,has=base>=0;
@@ -224,21 +226,16 @@ function finishReading(){
    }
    tarot.draft=noteDraft;Oracle.collect(tarot)
 }
-function stonesPage(){
- const r=['全部','火','土','风','水','已收藏'];
- const matches=stones.map((g,i)=>i).filter(i=>filters==='全部'||(filters==='已收藏'?favs.includes(i):stones[i][2]===filters));
- return `<div class="wrap inside">${pageHead('CRYSTALS','水晶图鉴','选一颗水晶，看看它的元素与象征。')}
- <div class="tabs">${r.map(f=>`<button class="${filters===f?'chosen':''}" data-a="filter" data-v="${f}">${f==='已收藏'?ic('fav',16):''}${f}${f.length===1?'元素':''}</button>`).join('')}</div>
- <div class="stones-grid">${matches.map(i=>`<button data-a="stone" data-v="${i}" class="stone panel">${favs.includes(i)?ic('fav'):''}${gemArt(i)}<h2>${stones[i][0]}</h2><p>${stones[i][2]}元素 · ${stones[i][3]}</p></button>`).join('')}</div>
- ${!matches.length?'<div class="center empty"><p>还没有收藏水晶。</p><button class="secondary" data-a="filter" data-v="全部">浏览全部水晶</button></div>':''}</div>`
-}
+function stonesPage(){return StoneCatalog.page()}
 let currentStone,stoneOrigin;
 function stone(i,from){
  currentStone=i;stoneOrigin=from;
  let g=stones[i],loved=favs.includes(i);
- pop(`${g[0]} <small>${g[1]}</small>`,`<div class="stoneinfo">${gemArt(i)}<h3>${g[2]}元素 · ${g[3]}</h3><p>${g[4]}</p></div><div class="daily-block"><b>给自己的小练习</b><p>${g[5]}</p></div>
+ pop(`${g[0]} <small>${g[1]}</small>`,`<div class="stoneinfo">${gemArt(i)}<h3>${g[2]}元素 · ${g[3]}</h3><p>${g[4]}</p></div>
+ <div class="cat-meta"><p><b>${g[7]}</b>　${g[9]}</p><p>相关名称　${g[8].replace(/([^a-zA-Z]) +/g,'$1 · ')}</p></div>
+ <div class="daily-block"><b>给自己的小练习</b><p>${g[5]}</p></div>
  <div class="actions"><button class="secondary ${loved?'liked':''}" data-a="favorite">${ic('fav',19)}${loved?'已收藏':'收藏水晶'}</button><button class="primary" data-a="logStone">${ic('book',19)}写入手记</button></div>
- <button data-a="makeBracelet" class="link full">${ic('beads',18)}用${g[0]}设计手链</button>${from==='daily'?'<button class="link full" data-a="daily">返回日运</button>':''}<p class="subtle">元素归类取自这本图鉴的象征设定，供审美与自我探索使用。</p>`)
+ <button data-a="makeBracelet" class="link full">${ic('beads',18)}用${g[0]}设计手链</button>${from==='daily'?'<button class="link full" data-a="daily">返回日运</button>':''}<p class="subtle">珠色和纹理为示意，相关商名可能指向不同材质。元素象征供审美与自我探索使用。</p>`)
 }
 function journalPage(){
  return `<div class="wrap inside log">${pageHead('JOURNAL','星象手记','记录每一次抽牌、观星，和当时的心情。')}
@@ -327,9 +324,8 @@ document.addEventListener('click',e=>{
  case 'endConfirmed':Oracle.cancel();modal.close();tarot=null;render(true);break;
  case 'enlarge':enlargeCard(i);break;
  case 'readMore':$('#result').scrollIntoView({behavior:'smooth'});break;
- case 'filter':filters=v;render();break;
  case 'stone':stone(i,origin);break;
- case 'favorite':favs=favs.includes(currentStone)?favs.filter(x=>x!==currentStone):[...favs,currentStone];if(activePage()===3)render();stone(currentStone,stoneOrigin);save('favs',favs);break;
+ case 'favorite':favs=favs.includes(currentStone)?favs.filter(x=>x!==currentStone):[...favs,currentStone];if(activePage()===3)StoneCatalog.refresh(false);stone(currentStone,stoneOrigin);save('favs',favs);break;
  case 'record':editNote(modal.open?noteDraft:tarot.draft);break;
  case 'makeBracelet':modal.close();Studio.useStone(currentStone);break;
  case 'logStone':{let g=stones[currentStone];editNote({type:'stone',day:activeDay,title:g[0]+' · '+g[3],detail:g[5]});break}

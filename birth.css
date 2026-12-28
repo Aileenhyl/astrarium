@@ -1,0 +1,30 @@
+/* Numeric date groups. The suffix on each segment opens the native picker. */
+.bf-date{min-width:0;width:100%;text-align:left}
+.formrow.bf-row{grid-template-columns:minmax(266px,1.75fr) minmax(128px,1fr)}
+.bf-title{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.bf-title label{font-size:.96rem;white-space:nowrap;color:#e9d5b0}
+.bf-title small{font-size:.775rem;line-height:1.5;color:#aabeba;letter-spacing:.015em}
+.bf-parts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:5px;margin-top:7px}
+.bf-part{display:flex;align-items:stretch;position:relative;border:1px solid #c4c6b54a;border-radius:10px;background:#04171cbd;min-width:0;transition:border-color .16s ease,box-shadow .16s ease}
+.bf-part:focus-within{border-color:#e7c07a;box-shadow:0 0 0 2px #e7c07a18}
+.bf-part:has([aria-invalid="true"]){border-color:#f3aa91}
+.bf-date .bf-part input{flex:1;min-width:0;width:100%;margin:0;min-height:44px;padding:9px 0 9px 3px;border:none;box-shadow:none;background:transparent;color:var(--ink);font-size:1rem;line-height:1.35;letter-spacing:0;font-variant-numeric:tabular-nums;text-align:center;caret-color:var(--gold)}
+.bf-date .bf-part input::placeholder{font-size:.86rem;color:#829693}
+.bf-pick{display:flex;gap:5px;align-items:center;justify-content:center;position:relative;cursor:pointer;min-width:35px;flex:none;border-radius:0 9px 9px 0;padding:0 6px 0 3px;color:#e0c594;background:#e3c07c09;font-size:.81rem}
+.bf-pick:after{content:'';width:5px;height:5px;display:block;border:solid currentColor;border-width:0 1.3px 1.3px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.bf-pick:hover,.bf-pick:focus-within{background:#f1cb8821;color:#f9dfa6}
+.bf-date .bf-pick select{display:block;position:absolute;inset:0;margin:0;width:100%;height:100%;min-height:0;opacity:0;font-size:16px;cursor:pointer;padding:0}
+.bf-error{margin-top:6px;font-size:.825rem;line-height:1.5;color:#ffb99e}
+.x-nform.bf-row{grid-template-columns:minmax(275px,1.55fr) minmax(110px,1fr) auto}
+.x-nform.bf-row .bf-part input{min-height:46px}
+@media(max-width:790px){.x-nform.bf-row{grid-template-columns:minmax(268px,1.55fr) minmax(110px,1fr)}.x-nform.bf-row>.primary{grid-column:1/-1}}
+@media(max-width:545px){
+ .formrow.bf-row,.x-nform.bf-row{grid-template-columns:1fr;gap:12px}
+ .bf-date .bf-part input,.bf-row>label input[type=time]{font-size:1rem}
+ .bf-pick{min-width:38px}
+}
+@media(max-width:358px){
+ .bf-pick{min-width:32px;padding-right:4px;gap:4px}
+ .bf-parts{gap:4px}
+ .bf-title small{font-size:.75rem}
+}

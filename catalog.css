@@ -1,0 +1,83 @@
+@font-face{font-family:Astral;src:url(GemNames.woff) format("woff");font-weight:700;font-display:swap;unicode-range:U+4E1D,U+4E9A,U+4F0A,U+4FF1,U+5154,U+51B0,U+5343,U+53E4,U+56ED,U+5807,U+58A8,U+5B54,U+5BFF,U+5C71,U+5CAB,U+5DF4,U+5E15,U+5E18,U+5E72,U+5E7B,U+5E7D,U+5F17,U+6377,U+6587,U+6731,U+6781,U+679D,U+67E0,U+6811,U+6851,U+68A6,U+6984,U+698D,U+69B4,U+6A31,U+6A44,U+6A59,U+6AAC,U+6B27,U+6BCD,U+6BDB,U+6C27,U+6CB3,U+6CCA,U+6D0B,U+7206,U+7259,U+72C2,U+732B,U+739B,U+73BA,U+73C0,U+73E0,U+7425,U+7459,U+74DC,U+7530,U+75AF,U+76C6,U+76D0,U+77FF,U+7802,U+783E,U+7845,U+78A7,U+78F7,U+7956,U+7984,U+79F0,U+7FE0,U+7FE1,U+80C6,U+80F6,U+818F,U+819C,U+82AC,U+82F1,U+8336,U+8393,U+83B1,U+8404,U+8424,U+8461,U+8499,U+8537,U+8587,U+85B0,U+864E,U+8679,U+8721,U+8840,U+8863,U+8C79,U+8D64,U+8D6B,U+8F89,U+9488,U+949B,U+94A0,U+94B4,U+94BB,U+94C1,U+94DC,U+94DD,U+9502,U+9506,U+9540,U+9668,U+96C0,U+96EA,U+9AA8}
+/* Collection and bead detail */
+.cat-page{max-width:1120px}
+.cat-page .pagehead{margin-bottom:23px}
+.cat-page .pagehead h1{margin-bottom:6px}
+.cat-page .pagehead p{color:#bbceca;font-size:.95rem}
+.cat-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,23%) auto;gap:12px;max-width:844px;margin:auto;scroll-margin-top:15px}
+.cat-search{position:relative;display:flex;min-width:0;align-items:center}
+.cat-search>svg{position:absolute;left:16px;color:var(--gold);pointer-events:none}
+.cat-bar input,.cat-bar select,.cat-bar button,.cat-pager button,.cat-pager select{border-radius:12px;border:1px solid #ccb77f59;background-color:#071d20d9;margin:0;min-height:48px;height:100%;color:#f7edda}
+.cat-bar input{padding-left:46px}
+.cat-bar input:focus,.cat-bar select:focus,.cat-pager select:focus,.cat-bar button:hover,.cat-pager button:hover:not(:disabled){border-color:#ebce92}
+.cat-bar button,.cat-pager button{display:flex;justify-content:center;align-items:center;padding:0 18px;gap:8px;white-space:nowrap;font-size:.95rem}
+.cat-bar button .icon{color:var(--gold)}
+.cat-bar button[aria-pressed=true],.cat-elements button[aria-pressed=true]{border-color:#d9b97aab;background:#e9b35e1f;color:var(--gold)}
+.cat-bar button[aria-pressed=true] .icon{fill:var(--gold)}
+.cat-elements,.cat-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin:17px 0 0}
+.cat-elements button{display:inline-flex;gap:8px;align-items:center;font-size:.93rem;border-radius:30px;padding:6px 17px;color:#c0d2cf;border:1px solid transparent}
+.cat-elements button:hover{color:var(--gold);background:#eee8ce0d}
+.cat-elements span{width:7px;height:7px;border-radius:50%;background:currentColor}
+.cat-el-0{color:#ec986e}.cat-el-1{color:#92c997}.cat-el-2{color:#d5b0ee}.cat-el-3{color:#86c4ec}
+.cat-count{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 12px;color:#afc2bf;font-size:.9rem}
+.cat-count b{font-variant-numeric:tabular-nums}
+.cat-clear{color:var(--gold);margin-left:14px;border-bottom:1px dotted #dcbf7d91}
+.cat-page .stones-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:16px}
+.cat-page .stone{text-align:center;display:flex;flex-direction:column;align-items:center;padding:16px 10px 20px;overflow:hidden;background:linear-gradient(125deg,#102e31de,#081d21f2);border-radius:16px}
+.cat-page .stone:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:radial-gradient(circle at 50% 42%,var(--tint),transparent 65%)}
+.cat-page .stone:hover:before{opacity:.25}
+.cat-family{font-size:.75rem;color:#b5c8c3;align-self:flex-start;padding:0 6px;line-height:1.35;letter-spacing:.09em}
+.cat-page .stone>.icon{top:16px;right:15px}
+.gemArt.cat-bead{mix-blend-mode:normal;display:grid;place-items:center}
+.gemArt.cat-bead:before{opacity:.23;inset:-10%}
+gem-preview{display:block;width:79%;height:auto;aspect-ratio:1;position:relative;filter:drop-shadow(0 7px 6px #0006)}
+gem-preview canvas{width:100%;height:100%;display:block}
+.stone .cat-bead{width:min(82%,154px);margin:0 auto 4px}
+.stone gem-preview{width:73%;transition:transform .3s}
+.stone:hover gem-preview{transform:scale(1.055)}
+.stone .cat-bead:before{border-radius:100%;border:1px solid #eed6a650;inset:5%;opacity:.73;background:radial-gradient(closest-side,#09182230,transparent)}
+.stone .cat-bead:after{position:absolute;inset:0;content:"";background:radial-gradient(ellipse 2% 2% at 50% 5%,#efd699 65%,transparent 85%),radial-gradient(ellipse 2% 2% at 50% 95%,#efd699 65%,transparent 85%);transform:rotate(52deg)}
+.cat-page .stone h2{font-size:1.24rem;line-height:1.5;letter-spacing:.04em}
+.cat-page .stone p{font-size:.86rem;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.cat-pager{gap:12px;margin-top:26px}
+.cat-pager select,.cat-pager button{height:42px;min-height:42px}
+.cat-pager select{min-width:89px;font-size:.94rem}
+.cat-pager label{margin:0}
+.cat-note{margin-top:24px}
+.cat-meta{font-size:.93rem;margin-top:15px;border-top:1px solid var(--line);padding-top:13px}
+.cat-meta p{line-height:1.75;color:#d5e1dc;overflow-wrap:anywhere}
+.cat-meta p+p{margin-top:6px;color:#aabebb;font-size:.85rem}
+.stoneinfo .cat-bead{height:auto;width:155px}
+.x-art>.cat-bead gem-preview{margin:auto}
+@media(max-width:1130px){.cat-page .stones-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:870px){.cat-page .stones-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(max-width:640px){
+ .cat-page .stones-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .cat-page .stone{padding:12px 4px 15px}
+ .cat-page .stone>.icon{top:12px;right:12px}
+ .cat-page .stone h2{font-size:clamp(1rem,4.6vw,1.17rem)}
+ .cat-page .stone p{font-size:.79rem;letter-spacing:0}
+ .cat-page .pagehead{margin-bottom:17px}
+ .cat-bar{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ .cat-bar input,.cat-bar select,.cat-bar button{min-height:44px}
+ .cat-search{grid-column:1/-1}
+ .cat-elements{justify-content:space-between;gap:0;margin-top:13px}
+ .cat-elements button{padding:7px 6px;gap:5px;font-size:.84rem;letter-spacing:0}
+ .cat-elements button:first-child{padding-inline:10px}
+ .cat-elements span{width:6px;height:6px}
+ .cat-count{font-size:.83rem;margin:12px 0 10px}
+ .cat-pager{gap:7px}
+ .cat-pager button{padding:0 9px;font-size:.87rem;gap:3px}
+ .cat-family{padding:0 8px}
+ .cat-note{text-align:left}
+ .stone .cat-bead{width:min(83%,134px)}
+ .cat-meta{font-size:.89rem}
+}
+@media(max-width:364px){
+ .cat-elements button{padding:6px 4px;font-size:.78rem}
+ .cat-elements button:first-child{padding-inline:7px}
+ .cat-elements button span{display:none}
+ .cat-page .stone p{font-size:.74rem}
+ .cat-pager button{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){.stone gem-preview{transition:none}.stone:hover gem-preview{transform:none}}

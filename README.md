@@ -8,9 +8,11 @@
 
 - [今日天象](https://aileenhyl.github.io/astrarium/) 可查看月相、行星位置及日运。日运基准时间为北京时间每日正午。
 - [塔罗](https://aileenhyl.github.io/astrarium/#tarot) 有 78 张牌、正逆位、6 种牌阵、综合解读与手记。
-- [个人星盘](https://aileenhyl.github.io/astrarium/#chart) 支持等宫制、双人合盘、月相与水逆日历。未知出生时间时按当地正午估算，隐藏时刻敏感的角点和宫位。
-- [水晶图鉴](https://aileenhyl.github.io/astrarium/#stones) 可按四元素筛选、匹配本命守护石，[设计手链](https://aileenhyl.github.io/astrarium/#bracelet) 并导出 PNG。
+- [个人星盘](https://aileenhyl.github.io/astrarium/#chart) 支持等宫制、双人合盘、月相与水逆日历。个人星盘、合盘和生命灵数的出生日期都可直接输入八位数字、粘贴日期，或单独选择年、月、日。未知出生时间时按当地正午估算，隐藏时刻敏感的角点和宫位。
+- [水晶图鉴](https://aileenhyl.github.io/astrarium/#stones) 收录 20 类共 230 款晶石与手链材质，支持中文、英文、别名搜索，按分类、元素和收藏筛选。可匹配本命守护石，[设计手链](https://aileenhyl.github.io/astrarium/#bracelet) 并导出 PNG。
 - [占星骰子](https://aileenhyl.github.io/astrarium/#dice)、[生命灵数](https://aileenhyl.github.io/astrarium/#numbers)、[每日命运卡](https://aileenhyl.github.io/astrarium/#poster) 与[知识库](https://aileenhyl.github.io/astrarium/#learn) 在「探索」内切换。
+
+图鉴按品种、颜色、纹样及商名分列，计数包含玉石、有机宝石、人工和处理材质。商名可能重叠。圆珠颜色和纹理由程序绘制，仅供搭配参考。手链与图鉴共享搜索和分类。出生资料和原有 9 款晶石的收藏、手链编号保持兼容。
 
 ## 数据与模型
 

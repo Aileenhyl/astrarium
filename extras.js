@@ -254,7 +254,7 @@
   aspects.forEach(([name,en,angle,kw,body,ex],i)=>add(6,i,name,en,`${angle}° · ${kw}`,[['理想角度',`两个星体之间最短的黄经夹角接近 ${angle}°。实际角度与理想角度之间允许的偏差称为容许度。`],['象征意义',body],['阅读示例',ex]],()=>`<svg viewBox="-20 -20 40 40">${circ(15,.8,.6)}${path('M0 -15V0L'+coord(angle,15))}<circle cy="-15" r="2" fill="currentColor"/>${rot(angle,15,'<circle r="2" fill="currentColor"/>')}</svg>`,aspectsAliases[i]));
   elementText.forEach(([en,kw,body,act],i)=>add(7,i,elements[i]+'元素',en,kw,[['象征意义',body],['星座',signs.filter((_,j)=>j%4===i).map(n=>n+'座').join(' · ')],['塔罗花色与图鉴水晶',suits[[1,4,3,2][i]]+' · '+stones.filter(g=>g[2]===elements[i]).map(g=>g[0]).join(' · ')],['练习',act]],()=>`<svg viewBox="-15 -15 30 30"><g transform="rotate(${i%2?180:0})">${path('M0 -10L11 9H-11Z'+([1,2].includes(i)?'M-9 -1H9':''))}</g></svg>`));
   phases.forEach(([kw,phrase,body],i)=>add(8,i,phaseNames[i],phaseWords[i],kw,[['观察月亮',phaseInfo[i]],['象征主题',phrase],['练习',body]],()=>phaseIcon({phase:i*45,illum:(1-Math.cos(Math.PI*i/4))/2})));
-  stones.forEach(([name,en,el,kw,desc,act],i)=>add(9,i,name,en,kw,[[el+'元素',desc],['练习',act],['图鉴说明','元素归类是这本图鉴中的象征设定，仅用于审美和自我探索。']],()=>gemArt(i)));
+  stones.forEach(([name,en,el,kw,desc,act,,family,aliases,material],i)=>add(9,i,name,en,kw,[[el+'元素',desc],[family,material],['相关名称',aliases],['练习',act],['图鉴说明','元素归类是这本图鉴中的象征设定，仅用于审美和自我探索。']],()=>gemArt(i),aliases));
   Object.entries(nums).forEach(([id,[kw,life,birth,yr]])=>add(10,+id,`灵数 ${id}`,'',master(+id)?'主数 · '+kw:kw,[['生命路径',life],['生日数',birth],['个人流年',yr]],()=>figure(+id)));
   return all;
  }

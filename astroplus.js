@@ -155,8 +155,8 @@
     const sorted=[...list].sort((a,b)=>b.count-a.count||(a.members[0]?.j??99)-(b.members[0]?.j??99));
     const highest=sorted[0],lowest=sorted[3];
     function chooseStone(t){
-      const pool=stones.map((s,i)=>s[2]===t.e?i:-1).filter(i=>i>=0);
-      return pool[(sign(positions.sun)+sign(positions.moon))%pool.length];
+      const seed=Math.floor(positions.sun*60)*21600+Math.floor(positions.moon*60);
+      return GemCatalog.pick(t.e,seed);
     }
     return {list,highest,lowest,total,mainStone:chooseStone(highest),accentStone:chooseStone(lowest)};
   }
@@ -186,7 +186,7 @@
         <div class="ap-split">${ring(list,highest)}<div class="ap-bars">${list.map(t=>`<div style="--ap-color:${colors[t.i]}"><b>${t.e}</b><span><i style="width:${t.share}%"></i></span>${t.pct}%</div>`).join('')}</div></div>
         <details><summary>查看星体落座与权重</summary>
           ${list.map(t=>`<div class="ap-line"><strong style="color:${colors[t.i]}">${t.e} · ${t.count} 分</strong><span>${t.members.map(b=>`${b.title}${b.sign}（${b.weight}）`).join('、')||'没有落入这一元素的星体'}</span></div>`).join('')}
-          <p class="subtle">日、月各 3 分，水星、金星、火星和上升各 2 分，其余五颗行星各 1 分，共 ${total} 分。同分优先看太阳，再按月亮和行星顺序选择。同元素内按日月星座序号之和选石。</p>
+          <p class="subtle">日、月各 3 分，水星、金星、火星和上升各 2 分，其余五颗行星各 1 分，共 ${total} 分。同分优先看太阳，再按月亮和行星顺序选择。同元素内按本命太阳与月亮黄经选石，资料相同时结果固定。</p>
         </details>
         ${profile.unknown?'<p class="subtle">出生时间未知，月亮按当地正午估算，未计入上升。</p>':''}
         ${stoneBanner(accentStone,'搭配石')}
